@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎼 关系大小调 · 抽签器</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: linear-gradient(135deg, #2b3a4a 0%, #1d2b36 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', 'PingFang SC', Roboto, system-ui, sans-serif;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 700px;
+            background: rgba(255,255,255,0.05);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-radius: 72px;
+            padding: 40px 32px;
+            box-shadow: 0 30px 50px rgba(0,0,0,0.5), inset 2px 2px 3px rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.15);
+        }
+
+        h1 {
+            color: #f2e9d0;
+            font-weight: 500;
+            font-size: 1.8rem;
+            text-align: center;
+            letter-spacing: 2px;
+            margin-bottom: 8px;
+            text-shadow: 0 4px 8px rgba(0,0,0,0.3);
+        }
+
+        .piano-emoji {
+            font-size: 2.2rem;
+            filter: drop-shadow(0 6px 6px #00000050);
+            margin-bottom: 16px;
+            text-align: center;
+        }
+
+        .card-display {
+            background: #faf5e9;
+            border-radius: 80px;
+            padding: 50px 30px;
+            margin: 24px 0 36px;
+            box-shadow: inset 0 -4px 0 #c0b6a0, 0 20px 30px -10px #0f1a24;
+            border: 1px solid #fff3d6;
+        }
+
+        .pair {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 8px 16px;
+        }
+
+        .major {
+            font-size: 5rem;
+            font-weight: 700;
+            color: #1f4f6e;
+            text-shadow: 4px 4px 0 #e0d6c0;
+            line-height: 1.2;
+        }
+
+        .minor {
+            font-size: 5rem;
+            font-weight: 700;
+            color: #b4404b;
+            text-shadow: 4px 4px 0 #e0d6c0;
+            line-height: 1.2;
+        }
+
+        .divider {
+            font-size: 3.8rem;
+            color: #8b7e6b;
+            font-weight: 300;
+            margin: 0 10px;
+        }
+
+        .key-signature {
+            font-size: 1.2rem;
+            background: #d8cfbc;
+            color: #2e3b45;
+            border-radius: 60px;
+            padding: 6px 24px;
+            width: fit-content;
+            margin: 20px auto 0;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+            box-shadow: inset 0 1px 4px #fff6e5, 0 4px 6px #00000030;
+        }
+
+        .action-area {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 18px;
+        }
+
+        .draw-btn {
+            background: #f5c542;
+            border: none;
+            border-radius: 60px;
+            padding: 22px 50px;
+            font-size: 2rem;
+            font-weight: 600;
+            color: #1d2b36;
+            box-shadow: 0 10px 0 #b17f2a, 0 12px 28px rgba(0,0,0,0.5);
+            cursor: pointer;
+            transition: 0.08s linear;
+            width: 100%;
+            max-width: 380px;
+            letter-spacing: 2px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            border: 1px solid #ffe28c;
+        }
+
+        .draw-btn:active {
+            transform: translateY(8px);
+            box-shadow: 0 4px 0 #b17f2a, 0 12px 28px rgba(0,0,0,0.5);
+        }
+
+        .history-box {
+            background: #2e3f4d;
+            border-radius: 60px;
+            padding: 20px 25px;
+            width: 100%;
+            border: 1px solid #59748f;
+            box-shadow: inset 0 2px 6px #101c26;
+        }
+
+        .history-title {
+            color: #cbd5e0;
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 12px;
+            padding-left: 12px;
+        }
+
+        .history-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            align-items: center;
+            min-height: 40px;
+        }
+
+        .tag {
+            background: #4d6679;
+            color: #f0e9d8;
+            padding: 8px 20px;
+            border-radius: 40px;
+            font-size: 1.2rem;
+            font-weight: 500;
+            box-shadow: inset 0 1px 3px #9bb5cc, 0 2px 4px #0a1219;
+            border-left: 2px solid #ffd966;
+        }
+
+        .empty-history {
+            color: #8fa4b5;
+            font-style: italic;
+            padding: 8px 12px;
+        }
+
+        .footer-note {
+            color: #95aec7;
+            text-align: center;
+            margin-top: 24px;
+            font-size: 0.9rem;
+            opacity: 0.7;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="piano-emoji">🎹 🎻 🎺</div>
+        <h1>关系大小调 · 抽签器</h1>
+
+        <!-- 抽签结果显示区域 -->
+        <div class="card-display" id="resultDisplay">
+            <div class="pair">
+                <span class="major" id="majorKey">C</span>
+                <span class="divider">-</span>
+                <span class="minor" id="minorKey">a</span>
+            </div>
+            <div class="key-signature" id="signature">
+                关系大小调
+            </div>
+        </div>
+
+        <div class="action-area">
+            <!-- 抽签大按钮 -->
+            <button class="draw-btn" id="drawBtn">
+                <span>🎲</span> 抽 一 签 <span>🎲</span>
+            </button>
+
+            <!-- 历史记录 -->
+            <div class="history-box">
+                <div class="history-title">📋 最近抽中的记录</div>
+                <div class="history-tags" id="historyList">
+                    <span class="empty-history">点击抽签开始记录</span>
+                </div>
+            </div>
+        </div>
+        <div class="footer-note">
+            —— 12组关系大小调 · 随机抽选 ——
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // ---------- 12组关系大小调数据 ----------
+            const pairs = [
+                { major: 'C',  minor: 'a',  label: 'C大调 · a小调' },
+                { major: 'G',  minor: 'e',  label: 'G大调 · e小调' },
+                { major: 'D',  minor: 'b',  label: 'D大调 · b小调' },
+                { major: 'A',  minor: 'f♯', label: 'A大调 · f♯小调' },
+                { major: 'E',  minor: 'c♯', label: 'E大调 · c♯小调' },
+                { major: 'B',  minor: 'g♯', label: 'B大调 · g♯小调' },
+                { major: 'F♯', minor: 'd♯', label: 'F♯大调 · d♯小调' },
+                { major: 'C♯', minor: 'a♯', label: 'C♯大调 · a♯小调' },
+                { major: 'F',  minor: 'd',  label: 'F大调 · d小调' },
+                { major: 'B♭', minor: 'g',  label: 'B♭大调 · g小调' },
+                { major: 'E♭', minor: 'c',  label: 'E♭大调 · c小调' },
+                { major: 'A♭', minor: 'f',  label: 'A♭大调 · f小调' }
+            ];
+
+            // 可选：升号/降号实际显示美化 (保持原样即可)
+            // 页面元素
+            const majorSpan = document.getElementById('majorKey');
+            const minorSpan = document.getElementById('minorKey');
+            const signatureDiv = document.getElementById('signature');
+            const drawBtn = document.getElementById('drawBtn');
+            const historyList = document.getElementById('historyList');
+
+            // 存储最近历史 (最多8个)
+            let history = []; 
+
+            // 初始化：第一次默认显示一组 (比如C-a)
+            function setDisplayByIndex(index) {
+                const item = pairs[index];
+                majorSpan.textContent = item.major;
+                minorSpan.textContent = item.minor;
+                signatureDiv.textContent = item.label;
+            }
+
+            // 添加历史记录
+            function addHistory(itemLabel) {
+                history.unshift(itemLabel);  // 最新放前面
+                if (history.length > 8) history.pop(); // 只保留8条
+
+                // 重新渲染历史区域
+                if (history.length === 0) {
+                    historyList.innerHTML = '<span class="empty-history">点击抽签开始记录</span>';
+                } else {
+                    let htmlStr = '';
+                    history.forEach(label => {
+                        htmlStr += `<span class="tag">${label}</span>`;
+                    });
+                    historyList.innerHTML = htmlStr;
+                }
+            }
+
+            // 随机抽签并更新界面
+            function drawRandom() {
+                const randomIndex = Math.floor(Math.random() * pairs.length);
+                const chosen = pairs[randomIndex];
+                
+                // 更新大屏显示
+                majorSpan.textContent = chosen.major;
+                minorSpan.textContent = chosen.minor;
+                signatureDiv.textContent = chosen.label;
+
+                // 加入历史记录
+                addHistory(chosen.label);
+            }
+
+            // 绑定抽签按钮事件
+            drawBtn.addEventListener('click', function() {
+                drawRandom();
+            });
+
+            // ---------- 启动时显示第一组，并留空历史（可自愿要不要加初始记录） ----------
+            // 默认显示C - a (index 0)
+            setDisplayByIndex(0);
+            // 历史记录默认为空，所以保持刚刚的空状态即可。
+            // 如果想一开始有一条记录可以取消下面注释:
+            // addHistory(pairs[0].label);
+            // 但按设计，首次打开无历史，抽了才有，所以不调用addHistory
+
+            // (可选) 键盘支持：按空格抽签
+            document.addEventListener('keydown', function(e) {
+                if (e.code === 'Space' && document.activeElement?.tagName !== 'BUTTON') {
+                    e.preventDefault();  // 避免页面滚动
+                    drawRandom();
+                }
+            });
+        })();
+    </script>
+</body>
+</html>
